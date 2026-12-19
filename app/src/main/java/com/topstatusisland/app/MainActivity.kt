@@ -4,11 +4,14 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
@@ -180,8 +183,24 @@ class MainActivity : Activity() {
     private fun LinearLayout.button(label: String, onClick: () -> Unit) = Button(context).apply {
         text = label
         isAllCaps = false
+        background = buttonBackground()
+        stateListAnimator = null // 기본 그림자를 없애 평평하게 보이게 한다.
         setOnClickListener { onClick() }
-    }.also { addView(it) }
+    }.also {
+        val width = LinearLayout.LayoutParams.MATCH_PARENT
+        val height = LinearLayout.LayoutParams.WRAP_CONTENT
+        addView(it, LinearLayout.LayoutParams(width, height).apply { bottomMargin = dp(BUTTON_GAP_DP) })
+    }
+
+    private fun buttonBackground(): RippleDrawable {
+        val night = resources.configuration.isNightModeActive
+        val shape = GradientDrawable().apply {
+            cornerRadius = dp(BUTTON_RADIUS_DP).toFloat()
+            setColor(if (night) 0xFF2E3036.toInt() else 0xFFDADCE3.toInt())
+        }
+        val ripple = if (night) 0x33FFFFFF else 0x22000000
+        return RippleDrawable(ColorStateList.valueOf(ripple), shape, null)
+    }
 
     private fun LinearLayout.slider(
         label: String, min: Int, max: Int, value: Int, onChange: (Int) -> Unit,
@@ -206,4 +225,9 @@ class MainActivity : Activity() {
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        const val BUTTON_RADIUS_DP = 12
+        const val BUTTON_GAP_DP = 8
+    }
 }
