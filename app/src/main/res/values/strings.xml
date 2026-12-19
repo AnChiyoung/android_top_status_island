@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">android_top_status_island</string>
+    <string name="accessibility_description">카메라 구멍 주변에 아일랜드를 그리고, 앱이 열리면 숨기기 위해 사용합니다. 어떤 앱이 열렸는지만 확인하며 화면 내용은 읽지 않고, 기록하거나 전송하지 않습니다.</string>
+</resources>

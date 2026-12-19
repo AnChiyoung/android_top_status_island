@@ -1,0 +1,31 @@
+# android_top_status_island (초안 v0.1)
+
+카메라 구멍을 감싸는 알약에 음악·타이머·길 안내·배달·알림·통화·충전 상태를 보여주는 안드로이드 앱. Android 11 이상, 외부 라이브러리 없음.
+
+## 설치
+1. Android Studio로 이 폴더를 열고 폰을 연결한 뒤 Run
+2. 앱에서 권한 두 개 켜기: 접근성(그리기), 알림 접근(알림·음악 읽기)
+3. 미리보기 버튼으로 확인하고 슬라이더로 위치 맞추기
+
+터미널 빌드가 `Unable to establish loopback connection`으로 실패하면 환경변수
+`JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<짧은 영문 경로>`를 지정한다.
+
+OneDrive 안에서 빌드하면 산출물은 `사용자 폴더/.top-status-island-build`에 생긴다.
+
+## 동작
+| 입력 | 결과 |
+|---|---|
+| 살짝 길게 누르기(0.35초) | 펼치기 |
+| 탭 | 해당 앱 열기 |
+| 좌우로 쓸기 | 다른 음악 앱·타이머·길 안내·배달·통화로 넘기기 (없으면 살짝 튕김) |
+| 위로 쓸기 | 접기, 알림 닫기 |
+| 아래로 쓸기 | 시스템 알림창 열기 |
+
+우선순위는 통화 > 방금 온 알림·충전(5초) > 쓸어서 고르거나 가장 최근에 시작한 항목 > 나머지. 홈 화면에서만 보이고 앱 안(이 앱의 설정 화면 제외), 가로 모드, 화면 꺼짐에서는 숨긴다. 잠금 화면에서는 일반 알림을 띄우지 않는다.
+
+## 구조
+- `IslandNotificationService` 알림·미디어 수신 → `IslandStore` 우선순위 결정 → `IslandOverlayService` 창·위치·제스처 → `IslandView` 모양·애니메이션
+- `LiveNotificationReader` 타이머·길 안내·배달 같은 진행 중 알림을 가려내고 값을 읽음. 새 앱은 `LIVE_PACKAGES`에 추가
+- `MainActivity` 설정과 미리보기
+
+새 종류는 `IslandContent`에 추가하고 `IslandView`의 `compactBody`/`expandedBody`에 모양을 만들면 된다.
