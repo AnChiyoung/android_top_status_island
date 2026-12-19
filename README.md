@@ -2,6 +2,28 @@
 
 카메라 구멍을 감싸는 알약에 음악·타이머·길 안내·배달·알림·통화·충전 상태를 보여주는 안드로이드 앱. Android 11 이상, 외부 라이브러리 없음.
 
+## 화면
+
+| | 접힘 | 펼침 |
+|---|---|---|
+| 음악 | <img src="docs/images/music-compact.png" width="360" alt="접힌 음악"> | <img src="docs/images/music-expanded.png" width="360" alt="펼친 음악 플레이어"> |
+| 타이머 | <img src="docs/images/timer-compact.png" width="360" alt="접힌 타이머"> | <img src="docs/images/timer-expanded.png" width="360" alt="펼친 타이머"> |
+| 길 안내 | <img src="docs/images/navigation-compact.png" width="360" alt="접힌 길 안내"> | <img src="docs/images/navigation-expanded.png" width="360" alt="펼친 길 안내"> |
+| 배달 | <img src="docs/images/delivery-compact.png" width="360" alt="접힌 배달 상태"> | <img src="docs/images/delivery-expanded.png" width="360" alt="펼친 배달 상태"> |
+
+| 알림 | 전화 |
+|---|---|
+| <img src="docs/images/notification.png" width="360" alt="새 알림"> | <img src="docs/images/call.png" width="360" alt="걸려 온 전화"> |
+
+<details>
+<summary>설정 화면</summary>
+
+<img src="docs/images/settings.png" width="300" alt="설정 화면">
+
+</details>
+
+에뮬레이터에서 예시 내용으로 찍은 화면이다.
+
 ## 설치
 1. Android Studio로 이 폴더를 열고 폰을 연결한 뒤 Run
 2. 앱에서 권한 두 개 켜기: 접근성(그리기), 알림 접근(알림·음악 읽기)
