@@ -111,27 +111,31 @@ class LiveNotificationReader(
     private fun android.os.Bundle.text(key: String): String? =
         getCharSequence(key)?.toString()?.takeIf { it.isNotBlank() }
 
-    private companion object {
-        const val MAX_SHORT = 7
-        const val SHORT_TEXT = "android.shortCriticalText"
-        const val SAMSUNG_STYLE = "android.ongoingActivityNoti.style"
-        const val SAMSUNG_PRIMARY = "android.ongoingActivityNoti.primaryInfo"
-        const val SAMSUNG_SECONDARY = "android.ongoingActivityNoti.secondaryInfo"
+    companion object {
+        /** 알림을 치워도 배달은 계속되므로 아일랜드에 남겨둘 앱 */
+        val DELIVERY_PACKAGES = setOf("com.sampleapp", "com.coupang.mobile.eats", "com.fineapp.yogiyo") +
+            // 개발용 빌드에서는 adb로 보낸 알림(cmd notification post)으로 시험할 수 있다.
+            if (BuildConfig.DEBUG) setOf("com.android.shell") else emptySet()
+
+        private const val MAX_SHORT = 7
+        private const val SHORT_TEXT = "android.shortCriticalText"
+        private const val SAMSUNG_STYLE = "android.ongoingActivityNoti.style"
+        private const val SAMSUNG_PRIMARY = "android.ongoingActivityNoti.primaryInfo"
+        private const val SAMSUNG_SECONDARY = "android.ongoingActivityNoti.secondaryInfo"
 
         /** 시스템 상태와 다운로드는 진행 중이어도 띄우지 않는다. */
-        val IGNORED = setOf(
+        private val IGNORED = setOf(
             "android", "com.android.systemui", "com.android.providers.downloads",
             "com.android.vending", "com.sec.android.app.samsungapps",
         )
-        val LIVE_CATEGORIES = setOf(
+        private val LIVE_CATEGORIES = setOf(
             Notification.CATEGORY_NAVIGATION, Notification.CATEGORY_STOPWATCH, Notification.CATEGORY_WORKOUT,
         )
 
         /** 종류를 밝히지 않아도 진행 중 알림이면 띄울 길 안내·배달 앱 */
-        val LIVE_PACKAGES = setOf(
+        private val LIVE_PACKAGES = setOf(
             "com.skt.tmap.ku", "com.nhn.android.nmap", "com.google.android.apps.maps",
             "net.daum.android.map", "com.locnall.KimGiSa",
-            "com.sampleapp", "com.coupang.mobile.eats", "com.fineapp.yogiyo",
-        )
+        ) + DELIVERY_PACKAGES
     }
 }

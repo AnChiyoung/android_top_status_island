@@ -72,6 +72,7 @@ interface MusicControls {
 /** 두 서비스와 설정 화면이 공유하는 상태. 메인 스레드에서만 접근한다. */
 object IslandStore {
     private const val TRANSIENT_MS = 5_000L
+    private const val KEPT_MS = 90 * 60_000L
     const val DEMO_KEY = "demo"
     private const val PAUSED_MUSIC_MS = 60_000L
 
@@ -130,7 +131,30 @@ object IslandStore {
 
     fun isLive(key: String) = key in lives
 
+    /** 알림은 지워졌지만 계속 보여주는 항목과, 언젠가 치우기 위한 예약 */
+    private val kept = HashMap<String, Runnable>()
+
+    fun isKept(key: String) = key in kept
+
+    /** 해당 앱의 진행 중 항목. 알림 키는 "사용자|패키지|..." 형식이다. */
+    fun liveOf(pkg: String) = lives.values.lastOrNull { it.key.split('|').getOrNull(1) == pkg }
+
+    /** 사용자가 알림만 치운 항목을 남겨둔다. 끝났다는 신호가 없을 수 있어 시간 제한을 둔다. */
+    fun keepLive(key: String): Boolean {
+        if (key !in lives) return false
+        release(key)
+        val expire = Runnable { remove(key) }
+        kept[key] = expire
+        handler.postDelayed(expire, KEPT_MS)
+        return true
+    }
+
+    private fun release(key: String) {
+        kept.remove(key)?.let(handler::removeCallbacks)
+    }
+
     fun setLive(live: IslandContent.Live) {
+        release(live.key)
         // 새로 시작한 것을 앞으로 가져온다. 이후 갱신은 보고 있던 화면을 바꾸지 않는다.
         if (lives.put(live.key, live) == null && call == null) selected = live.key
         changed()
@@ -179,6 +203,7 @@ object IslandStore {
         val before = current
         if (call?.key == key) call = null
         lives.remove(key)
+        release(key)
         if (transient?.key == key) {
             transient = null
             handler.removeCallbacks(clearTransient)
@@ -192,6 +217,7 @@ object IslandStore {
         transient = null
         musics = emptyList()
         lives.clear()
+        kept.clear()
         selected = null
         demoMusic = null
         changed()

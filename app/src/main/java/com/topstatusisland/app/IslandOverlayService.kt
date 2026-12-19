@@ -233,8 +233,10 @@ class IslandOverlayService : AccessibilityService(), IslandView.Host {
 
     override fun onSwipeUp() {
         val content = IslandStore.current
-        if (content is IslandContent.Alert && !content.sticky) IslandStore.remove(content.key)
-        else collapse()
+        val dismissible = (content is IslandContent.Alert && !content.sticky) ||
+            // 알림이 이미 지워진 항목은 여기서만 치울 수 있다.
+            (content is IslandContent.Live && mode == IslandMode.COMPACT && IslandStore.isKept(content.key))
+        if (content != null && dismissible) IslandStore.remove(content.key) else collapse()
     }
 
     /** 알약이 상태바를 가리므로, 아래로 쓸면 원래처럼 알림창을 열어준다. */
