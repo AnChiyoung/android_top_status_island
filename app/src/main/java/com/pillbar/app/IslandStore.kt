@@ -1,4 +1,4 @@
-package com.topstatusisland.app
+package com.pillbar.app
 
 import android.app.PendingIntent
 import android.graphics.Bitmap

@@ -1,4 +1,4 @@
-package com.topstatusisland.app
+package com.pillbar.app
 
 import android.app.Notification
 import android.content.Context
@@ -86,7 +86,7 @@ class LiveNotificationReader(
         val root = try {
             remote.apply(context, FrameLayout(context))
         } catch (e: RuntimeException) {
-            Log.w("TopStatusIsland", "알림 화면을 읽지 못했습니다", e)
+            Log.w("PillBar", "알림 화면을 읽지 못했습니다", e)
             return null
         }
         var clock: LiveClock? = null

@@ -73,4 +73,4 @@ OneDrive 안에서 빌드하면 산출물은 `사용자 폴더/.top-status-islan
 
 새 종류는 `IslandContent`에 추가하고 `IslandView`의 `compactBody`/`expandedBody`에 모양을 만들면 된다.
 
-코드 안의 클래스·패키지 이름(`Island…`, `com.topstatusisland.app`)은 이름을 바꾸기 전 것을 그대로 쓴다.
+코드 안의 클래스 이름(`Island…`)은 이름을 바꾸기 전 것을 그대로 쓴다.

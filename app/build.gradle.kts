@@ -1,18 +1,39 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
 }
 
+// 출시용 서명 정보. 이 컴퓨터에만 두고 저장소에는 올리지 않는다(없으면 서명 없이 빌드된다).
+val keystoreFile = rootProject.file("keystore.properties")
+val keystore = Properties().apply {
+    if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) }
+}
+
 android {
     buildFeatures { buildConfig = true }
-    namespace = "com.topstatusisland.app"
+    namespace = "com.pillbar.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.topstatusisland.app"
+        applicationId = "com.pillbar.app"
         minSdk = 30
         targetSdk = 36
         versionCode = 1
         versionName = "0.1"
+    }
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            create("release") {
+                storeFile = file(keystore.getProperty("storeFile"))
+                storePassword = keystore.getProperty("storePassword")
+                keyAlias = keystore.getProperty("keyAlias")
+                keyPassword = keystore.getProperty("keyPassword")
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig = signingConfigs.findByName("release") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

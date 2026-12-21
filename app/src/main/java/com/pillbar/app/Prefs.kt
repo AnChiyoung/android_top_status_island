@@ -1,4 +1,4 @@
-package com.topstatusisland.app
+package com.pillbar.app
 
 import android.content.Context
 import android.content.SharedPreferences

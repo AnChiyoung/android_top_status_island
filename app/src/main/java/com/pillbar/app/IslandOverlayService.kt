@@ -1,4 +1,4 @@
-package com.topstatusisland.app
+package com.pillbar.app
 
 import android.accessibilityservice.AccessibilityService
 import android.app.ActivityOptions
@@ -56,7 +56,7 @@ class IslandOverlayService : AccessibilityService(), IslandView.Host {
         gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         fitInsetsTypes = 0
-        title = "TopStatusIsland"
+        title = "PillBar"
         if (Build.VERSION.SDK_INT >= 34) setCanPlayMoveAnimation(false)
     }
 
@@ -290,7 +290,7 @@ class IslandOverlayService : AccessibilityService(), IslandView.Host {
         try {
             intent.send(this, 0, null, null, null, null, options.toBundle())
         } catch (e: PendingIntent.CanceledException) {
-            Log.w("TopStatusIsland", "이미 취소된 알림입니다", e)
+            Log.w("PillBar", "이미 취소된 알림입니다", e)
         }
     }
 

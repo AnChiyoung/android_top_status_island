@@ -1,7 +1,8 @@
-package com.topstatusisland.app
+package com.pillbar.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
@@ -12,6 +13,7 @@ import android.graphics.Shader
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.Window
@@ -100,6 +102,15 @@ class MainActivity : Activity() {
         }
         page.button("충전") { demo { IslandStore.show(IslandContent.Charging(82)) } }
         page.button("미리보기 지우기") { IslandStore.endDemo() }
+
+        page.text("4. 정보", 18f)
+        page.button("개인정보처리방침") {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL)))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(this, "열 수 있는 브라우저가 없어요", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     override fun onResume() {
@@ -216,5 +227,6 @@ class MainActivity : Activity() {
     private companion object {
         const val BUTTON_RADIUS_DP = 12
         const val BUTTON_GAP_DP = 8
+        const val PRIVACY_URL = "https://github.com/AnChiyoung/android_top_status_pillbar/blob/main/PRIVACY.md"
     }
 }
