@@ -47,10 +47,6 @@ class SetupActivity : Activity() {
         super.onCreate(savedInstanceState)
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         prefs = Prefs(this)
-        val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-        window.insetsController?.setSystemBarsAppearance(light, light)
-
         dots = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         art = SetupArt(this)
         badge = text(13f, ACCENT, bold = true)
@@ -90,6 +86,10 @@ class SetupActivity : Activity() {
         window.setBackgroundDrawable(ColorDrawable(BG))
         @Suppress("DEPRECATION")
         window.navigationBarColor = BG
+        // 화면을 붙인 뒤에야 insetsController 를 쓸 수 있다(그 전에는 기기에 따라 죽는다).
+        val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        window.insetsController?.setSystemBarsAppearance(light, light)
 
         if (savedInstanceState != null) {
             page = savedInstanceState.getInt(STATE_PAGE)
