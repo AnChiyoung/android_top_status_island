@@ -17,6 +17,7 @@ import android.graphics.Region
 import android.hardware.display.DisplayManager
 import android.os.BatteryManager
 import android.os.Build
+import android.provider.Settings
 import android.util.Log
 import android.view.Display
 import android.view.Gravity
@@ -39,7 +40,7 @@ class IslandOverlayService : AccessibilityService(), IslandView.Host {
     private var shownKey: String? = null
     private var mode = IslandMode.IDLE
     private var screenOn = true
-    private var atHome = true
+    private var atHome = false
     private var switching = false
 
     private val params = LayoutParams(
@@ -82,6 +83,7 @@ class IslandOverlayService : AccessibilityService(), IslandView.Host {
         if (island != null) return
         windowManager = getSystemService(WindowManager::class.java)
         prefs = Prefs(this)
+        atHome = restoreAtHome()
         island = IslandView(this, this).also {
             it.visibility = View.GONE
             windowManager.addView(it, params)
@@ -99,6 +101,8 @@ class IslandOverlayService : AccessibilityService(), IslandView.Host {
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        // 다시 켜는 곳은 시스템 설정 화면이므로 홈이 아닌 상태에서 시작하게 한다.
+        saveAtHome(false)
         tearDown()
         return super.onUnbind(intent)
     }
@@ -167,13 +171,14 @@ class IslandOverlayService : AccessibilityService(), IslandView.Host {
         // 실제 카메라는 그 중심보다 조금 아래에 있어 3dp 내린다(S26 울트라에서 슬라이더로 맞춘 값).
         val drop = if (hole != null && hole.height() > hole.width() * 1.3f) 3 * density else 0f
         val centerY = (hole?.exactCenterY() ?: (20 * density)) + drop
-        val autoPill = holeSize.toFloat().coerceIn(31 * density, 48 * density)
+        // 두께 슬라이더 6에 맞춘 값을 기본으로 삼았다(S26 울트라).
+        val autoPill = holeSize.toFloat().coerceIn(31 * density, 48 * density) + BASE_EXTRA_HEIGHT_DP * density
         val pill = (autoPill + prefs.extraHeight * density).coerceAtLeast(20 * density).toInt()
 
         params.y = (centerY - pill / 2 + prefs.offsetY * density).toInt().coerceAtLeast(0)
         view.setGeometry(
             pill, holeSize, resources.displayMetrics.widthPixels,
-            extraWidth = (prefs.extraWidth * density).toInt(),
+            extraWidth = ((prefs.extraWidth + BASE_EXTRA_WIDTH_DP) * density).toInt(),
         )
         render()
     }
@@ -302,6 +307,7 @@ class IslandOverlayService : AccessibilityService(), IslandView.Host {
         val home = pkg == packageName || pkg == homePackage()
         if (home == atHome) return
         atHome = home
+        saveAtHome(home)
         if (home) {
             updateVisibility()
             island?.popIn()
@@ -310,6 +316,24 @@ class IslandOverlayService : AccessibilityService(), IslandView.Host {
             updateVisibility()
         }
     }
+
+    /**
+     * 서비스가 시작될 때는 지금 어떤 화면인지 알 수 없다.
+     * 업데이트 등으로 다시 시작되면 마지막 상태를 이어받고, 재부팅 뒤에는 홈에서 시작한다고 본다.
+     */
+    private fun restoreAtHome(): Boolean {
+        val saved = screenState
+        if (!saved.contains(KEY_AT_HOME)) return false
+        return saved.getInt(KEY_BOOT, -1) != bootCount() || saved.getBoolean(KEY_AT_HOME, false)
+    }
+
+    private fun saveAtHome(home: Boolean) =
+        screenState.edit().putBoolean(KEY_AT_HOME, home).putInt(KEY_BOOT, bootCount()).apply()
+
+    /** 위치 설정이 바뀐 것으로 오해하지 않도록 [Prefs]와 따로 저장한다. */
+    private val screenState get() = getSharedPreferences("screen_state", MODE_PRIVATE)
+
+    private fun bootCount() = Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, 0)
 
     private fun isActivity(name: ComponentName) = try {
         packageManager.getActivityInfo(name, 0)
@@ -328,5 +352,10 @@ class IslandOverlayService : AccessibilityService(), IslandView.Host {
     private companion object {
         /** 가장 큰 모양(음악 플레이어)에 애니메이션 여유를 더한 높이 */
         const val MAX_HEIGHT_DP = 240
+        const val BASE_EXTRA_HEIGHT_DP = 6
+        // 가로 길이 슬라이더 8에 맞춘 값을 기본으로 삼았다(S26 울트라).
+        const val BASE_EXTRA_WIDTH_DP = 8
+        const val KEY_AT_HOME = "atHome"
+        const val KEY_BOOT = "boot"
     }
 }

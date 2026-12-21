@@ -285,7 +285,7 @@ class IslandView(context: Context, private val host: Host) : FrameLayout(context
         is IslandContent.Alert -> "${content.title}, ${content.text}"
         is IslandContent.Live -> "${content.title}, ${content.text}"
         is IslandContent.Charging -> "충전 중, ${content.level}퍼센트"
-        null -> "아일랜드"
+        null -> "PillBar"
     }
 
     private fun compactBody(content: IslandContent?): View = row().apply {

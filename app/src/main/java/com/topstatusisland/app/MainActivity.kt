@@ -2,7 +2,6 @@ package com.topstatusisland.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.content.ComponentName
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
@@ -10,11 +9,11 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
 import android.os.SystemClock
-import android.provider.Settings
 import android.view.Window
 import android.view.WindowInsetsController
 import android.widget.Button
@@ -29,8 +28,6 @@ import android.widget.Toast
 class MainActivity : Activity() {
 
     private lateinit var prefs: Prefs
-    private lateinit var overlayButton: Button
-    private lateinit var listenerButton: Button
 
     @SuppressLint("UseSwitchCompatOrMaterialCode") // 외부 라이브러리 없이 유지한다.
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,29 +41,29 @@ class MainActivity : Activity() {
         }
         setContentView(ScrollView(this).apply {
             fitsSystemWindows = true
+            setBackgroundColor(SetupActivity.BG)
             addView(page)
         })
 
-        // 밝은 테마에서 상태바 글씨를 어둡게 한다.
-        if (!resources.configuration.isNightModeActive) {
-            val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-            window.insetsController?.setSystemBarsAppearance(light, light)
-        }
+        // 항상 밝은 화면이라 상태바와 내비게이션 바 글씨를 어둡게 한다.
+        val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        window.insetsController?.setSystemBarsAppearance(light, light)
+        window.setBackgroundDrawable(ColorDrawable(SetupActivity.BG))
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = SetupActivity.BG
 
         page.text(getString(R.string.app_name), 28f)
 
-        page.text("1. 권한 켜기", 18f)
-        overlayButton = page.button("") {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        page.text("1. 시작 설정", 18f)
+        stepButtons = SetupStep.entries.map { step ->
+            page.button("") { startActivity(SetupActivity.intent(this, step)) }
         }
-        listenerButton = page.button("") {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+
+        // 앱을 열 때마다 남은 단계를 한 화면씩 이어서 안내한다.
+        if (savedInstanceState == null && !SetupStep.allDone(this, prefs)) {
+            startActivity(SetupActivity.intent(this))
         }
-        page.text(
-            "스위치를 켤 수 없으면 설정 > 애플리케이션 > android_top_status_island > 오른쪽 위 ⋮ 에서 " +
-                "'제한된 설정 허용'을 먼저 누르세요.",
-            13f,
-        )
 
         page.text("2. 위치 맞추기", 18f)
         page.slider("세로 위치", -20, 20, prefs.offsetY) { prefs.offsetY = it }
@@ -107,27 +104,18 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        overlayButton.text = status(
-            "아일랜드 표시 (접근성)",
-            isEnabled("enabled_accessibility_services", IslandOverlayService::class.java),
-        )
-        listenerButton.text = status(
-            "알림·음악 읽기 (알림 접근)",
-            isEnabled("enabled_notification_listeners", IslandNotificationService::class.java),
-        )
+        SetupStep.entries.forEachIndexed { i, step ->
+            stepButtons[i].text = if (step.isDone(this, prefs)) "✓ ${step.label}" else "${i + 1}단계 · ${step.label}"
+        }
     }
+
+    private lateinit var stepButtons: List<Button>
 
     override fun onStop() {
         super.onStop()
         // 가짜 내용이 홈 화면까지 따라가 실제 음악을 가리지 않게 한다.
         IslandStore.endDemo()
     }
-
-    private fun status(name: String, on: Boolean) = if (on) "✓ $name" else "$name 켜기"
-
-    private fun isEnabled(setting: String, service: Class<*>): Boolean =
-        Settings.Secure.getString(contentResolver, setting).orEmpty().split(':')
-            .any { ComponentName.unflattenFromString(it) == ComponentName(this, service) }
 
     // ── 미리보기 데이터 ───────────────────────────────────
 
@@ -193,12 +181,11 @@ class MainActivity : Activity() {
     }
 
     private fun buttonBackground(): RippleDrawable {
-        val night = resources.configuration.isNightModeActive
         val shape = GradientDrawable().apply {
             cornerRadius = dp(BUTTON_RADIUS_DP).toFloat()
-            setColor(if (night) 0xFF2E3036.toInt() else 0xFFDADCE3.toInt())
+            setColor(0xFFFFFFFF.toInt())
         }
-        val ripple = if (night) 0x33FFFFFF else 0x22000000
+        val ripple = 0x14000000
         return RippleDrawable(ColorStateList.valueOf(ripple), shape, null)
     }
 
