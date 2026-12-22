@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -19,6 +20,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.window.OnBackInvokedDispatcher
 
 /**
  * 처음 실행할 때 한 화면에 한 단계씩 보여 주는 시작 설정.
@@ -42,6 +44,10 @@ class SetupActivity : Activity() {
     /** 설정 화면으로 보낸 단계. 돌아오면 결과를 확인한다. */
     private var waiting: SetupStep? = null
     private val skipped = mutableSetOf<SetupStep>()
+    /** 뒤로 가기로 돌아갈 이전 화면들 */
+    private val history = ArrayList<Int>()
+    /** 메인 화면에서 특정 단계만 열었는지. 이때는 뒤로 가면 메인으로 돌아간다. */
+    private val fromMain get() = intent.getStringExtra(EXTRA_STEP) != null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,6 +101,7 @@ class SetupActivity : Activity() {
             page = savedInstanceState.getInt(STATE_PAGE)
             waiting = savedInstanceState.getString(STATE_WAITING)?.let(SetupStep::valueOf)
             savedInstanceState.getStringArrayList(STATE_SKIPPED)?.mapTo(skipped, SetupStep::valueOf)
+            savedInstanceState.getIntegerArrayList(STATE_HISTORY)?.let(history::addAll)
         } else {
             val start = intent.getStringExtra(EXTRA_STEP)?.let(SetupStep::valueOf)
             page = when {
@@ -103,7 +110,29 @@ class SetupActivity : Activity() {
                 else -> nextPage(0)
             }
         }
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, ::goBack)
+        }
         bind(animate = false)
+    }
+
+    /** Android 12 이하에서만 불린다. 그 위 버전은 onCreate 에서 등록한 콜백을 쓴다. */
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() = goBack()
+
+    /** 이전 단계로 돌아간다. 첫 화면이면 메인 화면을 거치지 않고 앱을 나간다. */
+    private fun goBack() {
+        val previous = history.removeLastOrNull()
+        when {
+            previous != null -> {
+                waiting = null
+                page = previous
+                step()?.let(skipped::remove)
+                bind(animate = true)
+            }
+            fromMain -> finish()
+            else -> moveTaskToBack(true)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -111,6 +140,7 @@ class SetupActivity : Activity() {
         outState.putInt(STATE_PAGE, page)
         outState.putString(STATE_WAITING, waiting?.name)
         outState.putStringArrayList(STATE_SKIPPED, ArrayList(skipped.map { it.name }))
+        outState.putIntegerArrayList(STATE_HISTORY, history)
     }
 
     override fun onResume() {
@@ -134,6 +164,7 @@ class SetupActivity : Activity() {
             ?.let { it.ordinal + 1 } ?: DONE_PAGE
 
     private fun go(target: Int) {
+        history += page
         page = target
         bind(animate = true)
     }
@@ -282,6 +313,7 @@ class SetupActivity : Activity() {
         private const val STATE_PAGE = "page"
         private const val STATE_WAITING = "waiting"
         private const val STATE_SKIPPED = "skipped"
+        private const val STATE_HISTORY = "history"
 
         const val BG = 0xFFF6F7FB.toInt()
         const val INK = 0xFF15171C.toInt()
