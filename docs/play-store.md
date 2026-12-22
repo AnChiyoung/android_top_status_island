@@ -41,7 +41,7 @@ PillBar는 화면 위 카메라 주변에 작은 알약을 띄워, 지금 진행
 기기와 Android 버전에 따라 위치나 동작이 다를 수 있습니다.
 
 **카테고리**: 맞춤설정
-**개인정보처리방침**: https://github.com/AnChiyoung/android_top_status_pillbar/blob/main/PRIVACY.md
+**개인정보처리방침**: https://anchiyoung.github.io/pillbar_for_android_privacy/
 
 ## 앱 콘텐츠 답변
 

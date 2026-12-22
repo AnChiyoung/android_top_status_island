@@ -227,6 +227,6 @@ class MainActivity : Activity() {
     private companion object {
         const val BUTTON_RADIUS_DP = 12
         const val BUTTON_GAP_DP = 8
-        const val PRIVACY_URL = "https://github.com/AnChiyoung/android_top_status_pillbar/blob/main/PRIVACY.md"
+        const val PRIVACY_URL = "https://anchiyoung.github.io/pillbar_for_android_privacy/"
     }
 }
