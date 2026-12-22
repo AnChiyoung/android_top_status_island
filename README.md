@@ -1,4 +1,4 @@
-# PillBar (초안 v0.1)
+# PillBar
 
 <img src="docs/images/demo.gif" width="540" alt="PillBar를 펼치고 넘기고 접는 모습">
 
